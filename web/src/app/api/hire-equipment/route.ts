@@ -21,7 +21,8 @@ export async function POST(request: NextRequest) {
       message,
       items,
       subscribeToNewsletter,
-      source
+      source,
+      studioTitle
     } = await request.json()
 
     // Basic validation
@@ -186,6 +187,16 @@ export async function POST(request: NextRequest) {
                     ` : ''}
 
                     <!-- Equipment Details Section -->
+                    ${isFromStudioHire && studioTitle ? `
+                    <tr>
+                      <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
+                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Studio</div>
+                      </td>
+                      <td style="padding: 0 0 8px;">
+                        <div style="font-size: 12px; color: #121214;">${studioTitle}</div>
+                      </td>
+                    </tr>
+                    ` : ''}
                     <tr>
                       <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
                         <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Start Date</div>
@@ -358,6 +369,16 @@ export async function POST(request: NextRequest) {
 
                   <!-- Booking Details -->
                   <table width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; overflow: hidden;" class="email-container">
+                    ${isFromStudioHire && studioTitle ? `
+                    <tr>
+                      <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
+                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Studio</div>
+                      </td>
+                      <td style="padding: 0 0 8px;">
+                        <div style="font-size: 12px; color: #121214;">${studioTitle}</div>
+                      </td>
+                    </tr>
+                    ` : ''}
                     <tr>
                       <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
                         <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Start Date</div>

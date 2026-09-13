@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 // Map of Sanity document types to their paths
 const TYPE_TO_PATH_MAP: Record<string, string> = {
   home: '/',
-  studio: '/studio-hire',
+  studioLanding: '/studio-hire',
   equipment: '/equipment-hire',
   equipmentItem: '/equipment-hire', // Equipment items affect equipment page
   category: '/equipment-hire', // Categories affect equipment page
@@ -48,6 +48,12 @@ export async function POST(request: NextRequest) {
       revalidatePath(legalPath)
       revalidatedPath = legalPath
       console.log('Revalidated:', legalPath)
+    } else if (documentType === 'studio' && body.slug?.current) {
+      // Revalidate specific studio page
+      const studioPath = `/studio-hire/${body.slug.current}`
+      revalidatePath(studioPath)
+      revalidatedPath = studioPath
+      console.log('Revalidated:', studioPath)
     } else if (documentType === 'global') {
       // Global changes affect all pages - revalidate everything
       revalidatePath('/', 'layout')

@@ -2,6 +2,12 @@ import { Resend } from 'resend'
 import { NextRequest, NextResponse } from 'next/server'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 
+// Each studio gets its own reference prefix and enquiry counter
+const STUDIO_REFERENCE_MAP: Record<string, { prefix: string; counterKey: string }> = {
+  'studio-1': { prefix: 'S1', counterKey: 'studio-enquiry-counter-s1' },
+  'studio-2': { prefix: 'S2', counterKey: 'studio-enquiry-counter-s2' },
+}
+const DEFAULT_STUDIO_REFERENCE = { prefix: 'S', counterKey: 'studio-enquiry-counter' }
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,7 +28,9 @@ export async function POST(request: NextRequest) {
       attendees,
       hireEquipment,
       message,
-      subscribeToNewsletter
+      subscribeToNewsletter,
+      studioTitle,
+      studioSlug
     } = await request.json()
 
     // Basic validation
@@ -75,12 +83,12 @@ export async function POST(request: NextRequest) {
     const formattedBusinessType = capitalizeFirst(businessType)
     const formattedTypeOfBooking = formatTypeOfBooking(typeOfBooking)
 
-    // Generate unique reference number using KV
+    // Generate unique reference number using KV, scoped per studio
     const { env } = getCloudflareContext()
-    const counterKey = 'studio-enquiry-counter'
+    const { prefix, counterKey } = STUDIO_REFERENCE_MAP[studioSlug] || DEFAULT_STUDIO_REFERENCE
     const currentCount = await env.NEXT_INC_CACHE_KV.get(counterKey)
     const nextCount = (parseInt(currentCount || '0') + 1)
-    const referenceNumber = `S${String(nextCount).padStart(4, '0')}`
+    const referenceNumber = `${prefix}-${String(nextCount).padStart(4, '0')}`
     await env.NEXT_INC_CACHE_KV.put(counterKey, String(nextCount))
 
     // Generate .ics calendar file
@@ -114,6 +122,7 @@ export async function POST(request: NextRequest) {
       
       // Build description
       const description = [
+        studioTitle ? `Studio: ${studioTitle}` : '',
         `Contact: ${name}`,
         companyName ? `Company: ${companyName}` : '',
         `Email: ${email}`,
@@ -125,7 +134,7 @@ export async function POST(request: NextRequest) {
         message ? `\\n${message}` : ''
       ].filter(Boolean).join('\\n')
       
-      const summary = `Studio Hire: ${name}${companyName ? ` - ${companyName}` : ''}`
+      const summary = `${studioTitle || 'Studio'} Hire: ${name}${companyName ? ` - ${companyName}` : ''}`
       
       return [
         'BEGIN:VCALENDAR',
@@ -155,7 +164,7 @@ export async function POST(request: NextRequest) {
       from: 'Studio Hire <bookings@epitomestudio.co.uk>',
       to: process.env.STUDIO_HIRE_EMAIL || 'bookings@epitomestudio.co.uk',
       replyTo: email,
-      subject: `[ Studio Hire Enquiry - ${referenceNumber} ] ${name}${companyName ? ` — ${companyName}` : ''}`,
+      subject: `[ ${studioTitle || 'Studio'} Hire Enquiry - ${referenceNumber} ] ${name}${companyName ? ` — ${companyName}` : ''}`,
 
       attachments: [
         {
@@ -192,7 +201,7 @@ export async function POST(request: NextRequest) {
                         <img src="https://epitomestudio.co.uk/logo.svg" alt="Epitomestudio" style="width: 266px; height: 24px; display: block;" />
                       </td>
                       <td class="header-cell" style="padding: 0; text-align: right; vertical-align: top;">
-                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">[ Studio Hire Enquiry - ${referenceNumber} ]</div>
+                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">[ ${studioTitle || 'Studio'} Hire Enquiry - ${referenceNumber} ]</div>
                       </td>
                     </tr>
                   </table>
@@ -243,6 +252,16 @@ export async function POST(request: NextRequest) {
                     ` : ''}
 
                     <!-- Studio Enquiry Section -->
+                    ${studioTitle ? `
+                    <tr>
+                      <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
+                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Studio</div>
+                      </td>
+                      <td style="padding: 0 0 8px;">
+                        <div style="font-size: 12px; color: #121214;">${studioTitle}</div>
+                      </td>
+                    </tr>
+                    ` : ''}
                     <tr>
                       <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
                         <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Start Date</div>
@@ -321,7 +340,7 @@ export async function POST(request: NextRequest) {
     await resend.emails.send({
       from: 'EPITOMESTUDIO <bookings@epitomestudio.co.uk>',
       to: email,
-      subject: `Studio Hire Enquiry - ${referenceNumber}`,
+      subject: `${studioTitle || 'Studio'} Hire Enquiry - ${referenceNumber}`,
 
       html: `
         <!DOCTYPE html>
@@ -389,6 +408,16 @@ export async function POST(request: NextRequest) {
 
                   <!-- Booking Details -->
                   <table width="600" cellpadding="0" cellspacing="0" style="padding: 0 0 40px; max-width: 600px; width: 100%; overflow: hidden;" class="email-container">
+                    ${studioTitle ? `
+                    <tr>
+                      <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
+                        <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Studio</div>
+                      </td>
+                      <td style="padding: 0 0 8px;">
+                        <div style="font-size: 12px; color: #121214;">${studioTitle}</div>
+                      </td>
+                    </tr>
+                    ` : ''}
                     <tr>
                       <td style="padding: 0 0 8px; width: 128px; vertical-align: top;">
                         <div style="font-size: 10px; font-weight: 500; color: #121214; text-transform: uppercase;">Start Date</div>

@@ -9,6 +9,12 @@ import { Icon } from '@/components/Icons'
 import { useHeaderScroll } from '@/contexts/HeaderScrollContext'
 import { usePathname } from 'next/navigation'
 
+// Active if the pathname matches exactly, or is a subpage of a non-root nav url
+function isNavActive(pathname: string, url: string) {
+  if (url === '/') return false
+  return pathname === url || pathname.startsWith(`${url}/`)
+}
+
 export function Header({ global }: { global: Global | null }) {
   const { translateY, setTranslateY } = useHeaderScroll()
   const headerRef = useRef<HTMLElement>(null)
@@ -195,7 +201,7 @@ export function Header({ global }: { global: Global | null }) {
 
         <nav aria-label="Main navigation" className="col-start-10 col-span-3 lg:col-span-8 hidden lg:flex items-start justify-end gap-10">
           {mainNav.map((item) => {
-            const isActive = pathname === item.url && item.url !== '/'
+            const isActive = isNavActive(pathname, item.url)
             return (
               <Link key={item.url} href={item.url} className={`link ${isActive ? 'line' : 'line-header'}`} aria-current={isActive ? 'page' : undefined}>
                 <span>{item.label}</span>
@@ -205,7 +211,7 @@ export function Header({ global }: { global: Global | null }) {
         </nav>
         {lastNav && (
           <nav aria-label="Secondary navigation" className="col-start-10 col-span-3 lg:col-start-18 lg:col-span-7 hidden lg:flex items-start justify-end">
-            <Link href={lastNav.url} className={`link ${pathname === lastNav.url && lastNav.url !== '/' ? 'line' : 'line-header'}`} aria-current={pathname === lastNav.url && lastNav.url !== '/' ? 'page' : undefined}>
+            <Link href={lastNav.url} className={`link ${isNavActive(pathname, lastNav.url) ? 'line' : 'line-header'}`} aria-current={isNavActive(pathname, lastNav.url) ? 'page' : undefined}>
               <span>{lastNav.label}</span>
             </Link>
           </nav>
@@ -215,7 +221,7 @@ export function Header({ global }: { global: Global | null }) {
           <>
             <nav aria-label="Mobile navigation" id="mobile-navigation" className="grow flex flex-col gap-4 items-start justify-center">
               {navigation.map((item, index) => {
-                const isActive = pathname === item.url && item.url !== '/'
+                const isActive = isNavActive(pathname, item.url)
                 return (
                   <div key={item.label} className="fadein" style={{ animationDelay: `${index * 150}ms` }}>
                     <Link 

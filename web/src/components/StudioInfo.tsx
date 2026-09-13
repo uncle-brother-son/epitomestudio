@@ -5,15 +5,17 @@ import { PortableText } from '@portabletext/react'
 import { Icon } from './Icons'
 import { StudioTermsButton } from './StudioTermsButton'
 import type { Studio } from '@/queries/studio'
+import type { StudioTerms } from '@/queries/studioLanding'
 import type { Global } from '@/queries/global'
 
 interface Props {
   onClose: () => void
   studio: Studio
+  terms: StudioTerms
   global: Global
 }
 
-export function StudioInfo({ onClose, studio, global }: Props) {
+export function StudioInfo({ onClose, studio, terms, global }: Props) {
   const [openAccordion, setOpenAccordion] = useState<number | null>(null)
 
   const toggleAccordion = (index: number) => {
@@ -57,7 +59,7 @@ export function StudioInfo({ onClose, studio, global }: Props) {
                 <div className="flex flex-col gap-4">
                     <StudioTermsButton 
                     className="link line self-start"
-                    studio={studio}
+                    terms={terms}
                     global={global}
                     />
                     {studio?.infoPack?.asset?.url && (

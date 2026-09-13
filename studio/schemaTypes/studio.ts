@@ -14,10 +14,6 @@ export const studio = defineType({
       name: 'info',
       title: 'Info',
     },
-    {
-      name: 'terms',
-      title: 'Terms',
-    },
   ],
   fields: [
     {
@@ -25,7 +21,7 @@ export const studio = defineType({
       title: 'Title',
       type: 'string',
       validation: (Rule) => Rule.required(),
-      description: 'Main heading for the studio page',
+      description: 'Main heading for the studio page. Also used as the floating label on the Studio Hire landing page card.',
       group: 'page',
     },
     {
@@ -33,11 +29,23 @@ export const studio = defineType({
       title: 'URL Slug',
       type: 'slug',
       validation: (Rule) => Rule.required(),
-      description: 'Used to generate the page URL. Click "Generate" to create from the title.',
+      description: 'Used to generate the page URL under /studio-hire/. Click "Generate" to create from the title.',
       group: 'page',
       options: {
         source: 'title',
+        isUnique: (value, context) => context.defaultIsUnique(value, context),
       },
+    },
+    {
+      name: 'thumbnail',
+      title: 'Thumbnail',
+      type: 'image',
+      description: 'Image shown on the Studio Hire landing page card for this studio',
+      options: {
+        hotspot: true,
+      },
+      validation: (Rule) => Rule.required(),
+      group: 'page',
     },
     {
       name: 'content',
@@ -152,62 +160,11 @@ export const studio = defineType({
       ],
       group: 'info',
     },
-    // Terms Tab
-    {
-      name: 'termsHeader',
-      title: 'Header',
-      type: 'string',
-      description: 'Header text for the terms section',
-      group: 'terms',
-    },
-    {
-      name: 'termsTitle',
-      title: 'Title',
-      type: 'string',
-      description: 'Title for the terms section',
-      group: 'terms',
-    },
-    {
-      name: 'termsIntro',
-      title: 'Intro',
-      type: 'portableText',
-      description: 'Introduction text for the terms section',
-      group: 'terms',
-    },
-    {
-      name: 'termsAndConditions',
-      title: 'Terms & Conditions',
-      type: 'array',
-      description: 'Terms and conditions sections',
-      of: [
-        {
-          type: 'object',
-          fields: [
-            {
-              name: 'title',
-              title: 'Title',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: 'content',
-              title: 'Content',
-              type: 'portableText',
-            },
-          ],
-          preview: {
-            select: {
-              title: 'title',
-            },
-          },
-        },
-      ],
-      group: 'terms',
-    },
   ],
   preview: {
     select: {
       title: 'title',
+      media: 'thumbnail',
     },
   },
 })

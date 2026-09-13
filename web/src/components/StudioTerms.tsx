@@ -3,16 +3,16 @@
 import { PortableText } from '@portabletext/react'
 import { Icon } from './Icons'
 import { TermsAccordion } from './TermsAccordion'
-import type { Studio } from '@/queries/studio'
+import type { StudioTerms as StudioTermsData } from '@/queries/studioLanding'
 import type { Global } from '@/queries/global'
 
 interface Props {
   onClose: () => void
-  studio: Studio
+  terms: StudioTermsData
   global: Global
 }
 
-export function StudioTerms({ onClose, studio, global }: Props) {
+export function StudioTerms({ onClose, terms, global }: Props) {
   return (
     <div className="grow flex flex-col pt-20 px-2 lg:px-0 min-h-0">
 
@@ -26,17 +26,17 @@ export function StudioTerms({ onClose, studio, global }: Props) {
 
         {/* Column 1 */}
         <div className="col-start-1 col-span-12 sm:col-start-2 sm:col-span-10 lg:col-start-2 lg:col-span-3">
-            {studio?.termsHeader && (
-              <h2 className="label">{studio.termsHeader}</h2>
+            {terms?.termsHeader && (
+              <h2 className="label">{terms.termsHeader}</h2>
             )}
         </div>
 
         {/* Column 2 */}
         <div className="col-start-1 col-span-12 sm:col-start-2 sm:col-span-10 lg:col-start-6 lg:col-span-11">
             <TermsAccordion 
-              title={studio?.termsTitle}
-              intro={studio?.termsIntro}
-              terms={studio?.termsAndConditions || []}
+              title={terms?.termsTitle}
+              intro={terms?.termsIntro}
+              terms={terms?.termsAndConditions || []}
             />
         </div>
 

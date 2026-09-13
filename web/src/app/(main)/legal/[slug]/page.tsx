@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { PortableText } from '@portabletext/react'
 import { getLegalBySlug } from '@/queries/legal'
 import { getEquipment } from '@/queries/equipment'
-import { getStudio } from '@/queries/studio'
+import { getStudioLanding } from '@/queries/studioLanding'
 import { getGlobal } from '@/queries/global'
 import type { Metadata } from 'next'
 import { TermsAccordion } from '@/components/TermsAccordion'
@@ -53,12 +53,12 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
   }
 
   // Fetch terms data if this is the terms-and-conditions page
-  let studio = null
+  let studioLanding = null
   let equipment = null
   let global = null
   
   if (slug === 'terms-and-conditions') {
-    studio = await getStudio()
+    studioLanding = await getStudioLanding()
     equipment = await getEquipment()
     global = await getGlobal()
   }
@@ -72,11 +72,11 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           <div className="flex flex-col gap-y-16 lg:gap-y-20">
             
             {/* Studio Terms */}
-            {studio?.termsTitle && studio?.termsAndConditions && (
+            {studioLanding?.termsTitle && studioLanding?.termsAndConditions && (
               <TermsAccordion 
-                title={studio.termsHeader}
-                intro={studio.termsIntro}
-                terms={studio.termsAndConditions}
+                title={studioLanding.termsHeader}
+                intro={studioLanding.termsIntro}
+                terms={studioLanding.termsAndConditions}
               />
             )}
 

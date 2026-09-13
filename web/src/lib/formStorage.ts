@@ -20,6 +20,10 @@ export interface HireStudioData {
   hireEquipment: boolean
   message: string
   
+  // Which studio this enquiry was for
+  studioTitle?: string
+  studioSlug?: string
+  
   // Metadata
   timestamp: number
 }

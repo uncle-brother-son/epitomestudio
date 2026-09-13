@@ -26,7 +26,7 @@ export const global = defineType({
           type: 'reference',
           to: [
             { type: 'home' },
-            { type: 'studio' },
+            { type: 'studioLanding' },
             { type: 'equipment' },
             { type: 'production' },
             { type: 'contact' },

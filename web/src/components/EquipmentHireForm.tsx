@@ -43,6 +43,7 @@ interface FormData {
   
   // Flow tracking
   source?: string
+  studioTitle?: string
 }
 
 interface Props {
@@ -101,6 +102,7 @@ export function EquipmentHireForm({ onClose, equipment, global }: Props) {
         pickUpTime: studioData.arrivalTime,
         dropOffTime: studioData.leavingTime,
         source: 'studio-hire', // Track that this came from studio hire flow
+        studioTitle: studioData.studioTitle,
       }))
     }
     

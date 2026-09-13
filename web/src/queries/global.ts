@@ -73,7 +73,7 @@ export async function getGlobal(): Promise<Global | null> {
           case 'home':
             url = '/'
             break
-          case 'studio':
+          case 'studioLanding':
             url = '/studio-hire'
             break
           case 'equipment':

@@ -18,9 +18,23 @@ export const structure: StructureResolver = (S) =>
         .title('Studio')
         .icon(CubeIcon)
         .child(
-          S.document()
-            .schemaType('studio')
-            .documentId('studio')
+          S.list()
+            .title('Studio')
+            .items([
+              S.listItem()
+                .title('Landing Page')
+                .child(
+                  S.document()
+                    .schemaType('studioLanding')
+                    .documentId('studioLanding')
+                ),
+              S.listItem()
+                .title('Studios')
+                .child(
+                  S.documentTypeList('studio')
+                    .title('Studios')
+                ),
+            ])
         ),
       S.listItem()
         .title('Equipment')

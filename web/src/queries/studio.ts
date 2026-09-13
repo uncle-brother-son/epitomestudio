@@ -4,6 +4,11 @@ export interface Studio {
   _id: string
   title: string
   slug?: { current: string }
+  thumbnail?: {
+    asset: any
+    hotspot?: any
+    crop?: any
+  }
   content?: any
   moreInfoButtonLabel?: string
   hireStudioButtonLabel?: string
@@ -26,50 +31,45 @@ export interface Studio {
     title: string
     content?: any
   }>
-  termsHeader?: string
-  termsTitle?: string
-  termsIntro?: any
-  termsAndConditions?: Array<{
-    title: string
-    content?: any
-  }>
 }
 
-export async function getStudio(): Promise<Studio | null> {
-  const query = `*[_type == "studio" && _id == "studio"][0] {
-    _id,
-    title,
-    slug,
-    content,
-    moreInfoButtonLabel,
-    hireStudioButtonLabel,
-    imageGallery[] {
-      asset,
-      alt,
-      caption,
-      hotspot,
-      crop
-    },
-    metaDescription,
-    infoPack {
-      asset-> {
-        url
-      }
-    },
-    features,
-    clients,
-    studioInformation[] {
-      title,
-      content
-    },
-    termsHeader,
-    termsTitle,
-    termsIntro,
-    termsAndConditions[] {
-      title,
-      content
+const studioProjection = `{
+  _id,
+  title,
+  slug,
+  thumbnail,
+  content,
+  moreInfoButtonLabel,
+  hireStudioButtonLabel,
+  imageGallery[] {
+    asset,
+    alt,
+    caption,
+    hotspot,
+    crop
+  },
+  metaDescription,
+  infoPack {
+    asset-> {
+      url
     }
-  }`
+  },
+  features,
+  clients,
+  studioInformation[] {
+    title,
+    content
+  }
+}`
+
+export async function getStudioBySlug(slug: string): Promise<Studio | null> {
+  const query = `*[_type == "studio" && slug.current == $slug][0] ${studioProjection}`
+
+  return client.fetch(query, { slug })
+}
+
+export async function getAllStudioSlugs(): Promise<Array<{ slug: string }>> {
+  const query = `*[_type == "studio" && defined(slug.current)] { "slug": slug.current }`
 
   return client.fetch(query)
 }

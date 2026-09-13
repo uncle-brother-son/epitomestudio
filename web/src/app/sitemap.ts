@@ -14,7 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = await client.fetch(`
     {
       "home": *[_type == "home" && _id == "home"][0]{ _updatedAt },
-      "studio": *[_type == "studio" && _id == "studio"][0]{ _updatedAt, slug },
+      "studioLanding": *[_type == "studioLanding" && _id == "studioLanding"][0]{ _updatedAt, slug },
+      "studios": *[_type == "studio" && defined(slug.current)]{ _updatedAt, slug },
       "equipment": *[_type == "equipment" && _id == "equipment"][0]{ _updatedAt, slug },
       "production": *[_type == "production" && _id == "production"][0]{ _updatedAt, slug },
       "contact": *[_type == "contact" && _id == "contact"][0]{ _updatedAt, slug }
@@ -40,14 +41,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
-  // Add studio page
-  if (pages.studio?.slug?.current) {
+  // Add studio hire landing page
+  if (pages.studioLanding?.slug?.current) {
     sitemap.push({
-      url: `${baseUrl}/${pages.studio.slug.current}`,
-      lastModified: new Date(pages.studio._updatedAt),
+      url: `${baseUrl}/${pages.studioLanding.slug.current}`,
+      lastModified: new Date(pages.studioLanding._updatedAt),
       changeFrequency: 'weekly',
       priority: 0.8,
     })
+  }
+
+  // Add individual studio pages
+  for (const studio of pages.studios || []) {
+    if (studio.slug?.current) {
+      sitemap.push({
+        url: `${baseUrl}/studio-hire/${studio.slug.current}`,
+        lastModified: new Date(studio._updatedAt),
+        changeFrequency: 'weekly',
+        priority: 0.8,
+      })
+    }
   }
 
   // Add equipment page

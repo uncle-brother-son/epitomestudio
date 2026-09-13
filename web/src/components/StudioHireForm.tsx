@@ -8,6 +8,7 @@ import { COUNTRY_CODES } from '@/lib/constants'
 import { SlidePanel } from './SlidePanel'
 import { StudioTerms } from './StudioTerms'
 import type { Studio } from '@/queries/studio'
+import type { StudioTerms as StudioTermsData } from '@/queries/studioLanding'
 import type { Global } from '@/queries/global'
 
 interface FormData {
@@ -37,10 +38,11 @@ interface FormData {
 interface Props {
   onClose: () => void
   studio?: Studio | null
+  terms?: StudioTermsData | null
   global?: Global | null
 }
 
-export function StudioHireForm({ onClose, studio, global }: Props) {
+export function StudioHireForm({ onClose, studio, terms, global }: Props) {
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -197,7 +199,11 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
       const response = await fetch('/api/hire-studio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          studioTitle: studio?.title,
+          studioSlug: studio?.slug?.current,
+        })
       })
 
       if (!response.ok) throw new Error('Submission failed')
@@ -209,14 +215,18 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
 
       // If user wants to hire equipment, save data to localStorage
       if (formData.hireEquipment) {
-        saveHireStudioData(formData)
+        saveHireStudioData({
+          ...formData,
+          studioTitle: studio?.title,
+          studioSlug: studio?.slug?.current,
+        })
       }
 
       // Track Facebook Pixel event
       if (typeof window !== 'undefined' && window.fbq) {
         window.fbq('track', 'Lead', {
-          content_name: 'Studio Hire',
-          content_category: 'Studio Hire Form',
+          content_name: studio?.title || 'Studio Hire',
+          content_category: `${studio?.title || 'Studio'} Hire Form`,
           value: formData.days,
           currency: 'GBP'
         })
@@ -244,7 +254,7 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
             <div className="flex items-start gap-2 bg-black/5 dark:bg-natural/5 rounded p-6">
               <Icon name="icon-tick" className="icon-tick w-4 h-4 fill-black dark:fill-natural" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" aria-hidden="true"><title>Success</title></Icon>
               <div className="flex flex-col items-start gap-2">
-                <p>Thank you for your Studio Hire enquiry.</p>
+                <p>Thank you for your {studio?.title ? `${studio.title} ` : 'Studio Hire '}enquiry.</p>
                 <p>REF Number: {refNumber}</p>
                 <p>We have sent you an email with all the details, and a member of our team will be in touch shortly.</p>
                 {formData.hireEquipment && (
@@ -275,7 +285,7 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
       
       <div className="grid_">
         <div className="col-start-1 col-span-12 sm:col-start-2 sm:col-span-10 lg:col-start-8 lg:col-span-10 flex flex-row gap-2 justify-start items-center">
-          <button onClick={() => setCurrentStep(1)} className={`label transition-opacity duration-md ease-es ${currentStep >= 1 ? 'opacity-100' : 'opacity-40'} ${currentStep > 1 ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`} >Studio Enquiry</button>
+          <button onClick={() => setCurrentStep(1)} className={`label transition-opacity duration-md ease-es ${currentStep >= 1 ? 'opacity-100' : 'opacity-40'} ${currentStep > 1 ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`} >{studio?.title ? `${studio.title} Enquiry` : 'Studio Enquiry'}</button>
           <Icon name="icon-chevron" className="icon-chevron w-3 h-3 fill-black dark:fill-natural" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" aria-hidden="true"><title>Arrow Right</title></Icon>
           <button onClick={() => currentStep > 2 && setCurrentStep(2)} className={`label transition-opacity duration-md ease-es ${currentStep >= 2 ? 'opacity-100' : 'opacity-40'} ${currentStep > 2 ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}>Your Info</button>
           <Icon name="icon-chevron" className="icon-chevron w-3 h-3 fill-black dark:fill-natural" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" aria-hidden="true"><title>Arrow Right</title></Icon>
@@ -498,6 +508,7 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
                 </div>
 
                 <div className="text-lg flex flex-col gap-0.5">
+                    {studio?.title && <div className='flex gap-2'><div className='cd4 text-black/60 dark:text-natural/60'>Studio:</div><div className='grow'>{studio.title}</div></div>}
                     <div className='flex gap-2'><div className='cd4 text-black/60 dark:text-natural/60'>Start Date:</div><div className='grow'>{formatDate(formData.hireStartDate)}</div></div>
                     <div className='flex gap-2'><div className='cd4 text-black/60 dark:text-natural/60'>Days:</div><div className='grow'>{formData.days}</div></div>
                     <div className='flex gap-2'><div className='cd4 text-black/60 dark:text-natural/60'>Times:</div><div className='grow'>{formData.arrivalTime} - {formData.leavingTime}</div></div>
@@ -550,9 +561,9 @@ export function StudioHireForm({ onClose, studio, global }: Props) {
     </div>
     
     {/* Terms Slide Panel */}
-    {studio && global && (
+    {terms && global && (
       <SlidePanel isOpen={isTermsDrawerOpen} onClose={() => setIsTermsDrawerOpen(false)}>
-        <StudioTerms onClose={() => setIsTermsDrawerOpen(false)} studio={studio} global={global} />
+        <StudioTerms onClose={() => setIsTermsDrawerOpen(false)} terms={terms} global={global} />
       </SlidePanel>
     )}
     </>
