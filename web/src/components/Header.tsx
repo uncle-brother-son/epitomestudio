@@ -84,6 +84,13 @@ export function Header({ global }: { global: Global | null }) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [setTranslateY])
 
+  // Keep internal scroll refs in sync with the translateY reset on route change
+  useEffect(() => {
+    currentTranslateY.current = 0
+    lastScrollY.current = 0
+    maxScroll.current = 0
+  }, [pathname])
+
   // Prevent body scroll when mobile menu is open
   useEffect(() => {
     if (isMobileMenu) {

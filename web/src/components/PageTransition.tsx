@@ -168,6 +168,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("click", handleClick, { capture: true });
   }, [router]);
 
+  // Safeguard: force scroll to top on every route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <TransitionContext.Provider value={contextValue}>
       {/* Loading screen - fades in when transitioning, fades out when content ready */}

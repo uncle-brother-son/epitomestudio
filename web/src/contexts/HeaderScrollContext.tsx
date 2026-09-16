@@ -1,6 +1,7 @@
 'use client'
 
-import { createContext, useContext, useState, useRef, ReactNode, MutableRefObject } from 'react'
+import { createContext, useContext, useState, useRef, useEffect, ReactNode, MutableRefObject } from 'react'
+import { usePathname } from 'next/navigation'
 
 interface HeaderScrollContextType {
   translateY: number
@@ -18,10 +19,17 @@ const HeaderScrollRefContext = createContext<MutableRefObject<number>>({ current
 export function HeaderScrollProvider({ children }: { children: ReactNode }) {
   const [translateY, setTranslateY] = useState(0)
   const translateYRef = useRef(0)
-  
+  const pathname = usePathname()
+
   // Keep ref in sync
   translateYRef.current = translateY
-  
+
+  // Reset to visible on every route change, so a header hidden from the
+  // previous page's scroll depth doesn't carry over to the new page
+  useEffect(() => {
+    setTranslateY(0)
+  }, [pathname])
+
   return (
     <HeaderScrollRefContext.Provider value={translateYRef}>
       <HeaderScrollContext.Provider value={{ translateY, setTranslateY }}>

@@ -35,6 +35,10 @@
 }
 
 @layer base {
+  html {
+    overflow-anchor: none;
+  }
+
   h1, h3, h4, .label { @apply text-sm font-medium uppercase; }
   p { @apply text-md; }
   b, strong { @apply font-medium; }

@@ -49,15 +49,21 @@ export function HideOnFooter({ children, className = '', translateAmount = 'tran
     return () => observer.disconnect()
   }, [isMobile])
 
-  // Clone the child element and add the animation classes
-  const child = children as React.ReactElement<{ className?: string }>
-  return (
-    <>
-      {React.cloneElement(child, {
-        className: `${child.props.className || ''} ${className} transition-transform duration-lg ease-es ${
-          isMobile && !isVisible ? translateAmount : 'translate-y-0'
-        }`.trim()
-      })}
-    </>
-  )
+  const animationClasses = `transition-transform duration-lg ease-es ${
+    isMobile && !isVisible ? translateAmount : 'translate-y-0'
+  }`.trim()
+
+  const resolved = React.Children.toArray(children)
+  const child = resolved[0]
+
+  if (React.isValidElement(child)) {
+    const typedChild = child as React.ReactElement<{ className?: string }>
+    return React.cloneElement(typedChild, {
+      className: `${typedChild.props.className || ''} ${className} ${animationClasses}`.trim()
+    })
+  }
+
+  // Defensive fallback only — should not normally be reached once
+  // Children.toArray has resolved the child.
+  return <div className={`${className} ${animationClasses}`.trim()}>{children}</div>
 }
