@@ -5,9 +5,6 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true, // Cloudflare doesn't support Next.js Image Optimization API
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   compiler: {
     // Remove console logs in production
     removeConsole: process.env.NODE_ENV === 'production',
