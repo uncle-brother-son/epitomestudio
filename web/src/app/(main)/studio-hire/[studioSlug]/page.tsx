@@ -12,6 +12,7 @@ import type { Metadata } from 'next'
 import { StickyContent } from '@/components/StickyContent'
 
 export const revalidate = false // On-demand revalidation only
+export const dynamicParams = false
 
 export async function generateStaticParams() {
   const slugs = await getAllStudioSlugs()
