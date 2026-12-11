@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { createPortal } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Drawer } from './Drawer'
@@ -35,6 +36,7 @@ export function EquipmentHireButton({ label, className, equipment, global }: Pro
       return
     }
 
+    trackEvent('hire_cta_click', { type: 'equipment', items: getTotalItems() })
     setIsOpen(true)
   }
 

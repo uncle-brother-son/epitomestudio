@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { Icon } from './Icons'
 import { AnimatedMessage } from './AnimatedMessage'
 import { COUNTRY_CODES } from '@/lib/constants'
@@ -79,6 +80,7 @@ export default function ContactForm() {
       const data = await response.json()
 
       if (response.ok) {
+        trackEvent('contact_submit', { subject: formData.subject })
         setStatus('success')
         setErrors({})
       } else {

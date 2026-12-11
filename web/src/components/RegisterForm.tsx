@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { Icon } from '@/components/Icons'
 import { EquipmentDarkMode } from '@/components/EquipmentDarkMode'
 import { SlidePanel } from '@/components/SlidePanel'
@@ -146,6 +147,9 @@ export function RegisterForm({ equipment, global }: Props) {
           status: 'completed'
         })
       }
+
+      // Track GA4 event
+      trackEvent('sign_up', { method: 'register_form' })
 
       setIsSuccess(true)
     } catch (error) {

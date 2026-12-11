@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { saveHireStudioData } from '@/lib/formStorage'
 import { Icon } from './Icons'
 import { AnimatedMessage } from './AnimatedMessage'
@@ -231,6 +232,13 @@ export function StudioHireForm({ onClose, studio, terms, global }: Props) {
           currency: 'GBP'
         })
       }
+
+      // Track GA4 event
+      trackEvent('studio_hire_enquiry', {
+        studio: studio?.title || 'Studio',
+        days: formData.days,
+        add_equipment: formData.hireEquipment ? 'yes' : 'no',
+      })
 
       setIsSuccess(true)
     } catch (error) {

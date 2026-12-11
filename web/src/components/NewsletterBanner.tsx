@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { usePathname } from 'next/navigation'
 import { Icon } from '@/components/Icons'
 
@@ -138,6 +139,7 @@ export function NewsletterBanner({ settings }: NewsletterBannerProps) {
       }
 
       setSubmitStatus('success')
+      trackEvent('newsletter_signup', { location: 'popup' })
       
       // Close banner after success
       setTimeout(() => {

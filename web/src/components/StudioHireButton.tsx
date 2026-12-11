@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { createPortal } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Drawer } from './Drawer'
@@ -26,6 +27,7 @@ export function StudioHireButton({ label, className, studio, terms, global }: Pr
   const [isOpen, setIsOpen] = useState(false)
 
   const handleOpen = () => {
+    trackEvent('hire_cta_click', { type: 'studio', studio: studio?.title || 'Studio' })
     setIsOpen(true)
   }
 

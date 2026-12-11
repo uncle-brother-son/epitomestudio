@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { Icon } from '@/components/Icons'
 import { EquipmentDarkMode } from '@/components/EquipmentDarkMode'
 
@@ -50,6 +51,7 @@ export default function SubscribePage() {
       }
 
       setSubmitStatus('success')
+      trackEvent('newsletter_signup', { location: 'subscribe_page' })
       setName('')
       setEmail('')
     } catch (error) {

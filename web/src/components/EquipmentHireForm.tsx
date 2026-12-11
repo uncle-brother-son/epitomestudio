@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { trackEvent } from '@/lib/analytics'
 import { getHireStudioData, clearHireStudioData } from '@/lib/formStorage'
 import { useEquipmentCart } from '@/contexts/EquipmentCartContext'
 import { Icon } from './Icons'
@@ -266,6 +267,12 @@ export function EquipmentHireForm({ onClose, equipment, global }: Props) {
       
       // Clear equipment cart after successful submission
       clearCart()
+
+      // Track GA4 event
+      trackEvent('equipment_hire_enquiry', {
+        items: formData.items.reduce((sum, item) => sum + item.quantity, 0),
+        days: formData.days,
+      })
 
       setIsSuccess(true)
     } catch (error) {
